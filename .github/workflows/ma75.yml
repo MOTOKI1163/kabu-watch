@@ -1,0 +1,23 @@
+name: ma75-watch
+on:
+  schedule:
+    - cron: '30 8 * * 1-5'   # 平日 17:30（日本時間）
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install yfinance pandas
+      - run: python ma75_watch.py
+      - run: |
+          git config user.name "ma75-bot"
+          git config user.email "ma75-bot@users.noreply.github.com"
+          git add signals.csv history.csv
+          git commit -m "update $(date -u +%F)" || echo "no change"
+          git push
